@@ -1,24 +1,28 @@
 
 {
+  "version": 2,
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "framework": null,
-  "rewrites": [
+  "routes": [
     {
-      "source": "/admin",
-      "destination": "/admin/index.html"
+      "handle": "filesystem"
     },
     {
-      "source": "/admin/:path*",
-      "destination": "/admin/index.html"
+      "src": "^/admin/?$",
+      "dest": "/admin/index.html"
     },
     {
-      "source": "/",
-      "destination": "/storefront/index.html"
+      "src": "^/admin/.*$",
+      "dest": "/admin/index.html"
     },
     {
-      "source": "/:path*",
-      "destination": "/storefront/index.html"
+      "src": "^/$",
+      "dest": "/storefront/index.html"
+    },
+    {
+      "src": "^/(.*)$",
+      "dest": "/storefront/index.html"
     }
   ]
 }
