@@ -1,0 +1,2 @@
+// Local development bootstrap only. Change the requested weak password before deployment.
+export const LOCAL_ADMIN_HASH = "scrypt$0db2bb30cfef39e09947e8f37000de7f$3188731e3a627b81d69f441090ebc90a69c6a85f1393d2b2cd0e16e25acf1f8c0fcb2bba84d925d7c8da975c71d4f9372a78ef77d981f0bd467a1ebacd8d1b8c";

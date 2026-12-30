@@ -1,0 +1,6 @@
+ALTER TABLE wh_identity_users
+ ADD COLUMN admin_totp_secret VARCHAR(255) NULL,
+ ADD COLUMN admin_totp_last_step BIGINT UNSIGNED NULL;
+ALTER TABLE wh_identity_sessions
+ ADD COLUMN last_seen_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ ADD COLUMN admin_mfa_verified BOOLEAN NOT NULL DEFAULT FALSE;

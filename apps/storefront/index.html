@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<link rel="icon" href="/assets/favicon.svg">
+	<title>WOMEN. — The Art Of Carrying</title>
+	<link rel="stylesheet" href="/theme.css">
+	<style>
+		/* Branded page loading only while the document or data is pending */
+		.brand-page-loader{position:fixed;inset:0;z-index:2147483000;background:#faf7f3;display:grid;place-items:center;color:#402c36;isolation:isolate}
+		.brand-page-loader-inner{display:flex;flex-direction:column;align-items:center;text-align:center;gap:5px;padding:24px;width:100%}
+		.brand-loader-wordmark{font-family:Georgia,"Times New Roman",serif;font-size:clamp(38px,6.5vw,64px);font-weight:600;letter-spacing:.12em;line-height:1.05;color:#3c2632}
+		.brand-loader-wordmark span{color:#a7647b;letter-spacing:0}
+		.brand-loader-sub{font:500 12px/1.45 Arial,sans-serif;letter-spacing:.25em;color:#806b73;text-transform:none;margin:4px 0 28px}
+		.brand-loader-spinner{width:38px;height:38px;border-radius:50%;border:3px solid #e9dce0;border-top-color:#754259;border-right-color:#a7647b;animation:brand-spin .85s linear infinite}
+		.brand-loader-initial{opacity:0;animation:brand-loader-appear .2s ease .16s forwards}
+		@keyframes brand-spin{to{transform:rotate(360deg)}}@keyframes brand-loader-appear{to{opacity:1}}
+		@media(prefers-reduced-motion:reduce){.brand-loader-spinner{animation:none;border-color:#754259 #e9dce0 #e9dce0 #e9dce0}.brand-loader-initial{opacity:1;animation:none}}
+	</style>
+</head>
+<body>
+	<div id="root">
+		<div class="brand-page-loader brand-loader-initial" role="status" aria-label="Loading page">
+			<div class="brand-page-loader-inner">
+				<div class="brand-loader-wordmark">WOMEN<span>.</span>
+				</div>
+				<div class="brand-loader-sub">The Art Of Carrying</div>
+				<div class="brand-loader-spinner" aria-hidden="true"></div>
+			</div>
+		</div>
+	</div>
+	<script type="module" src="/src/main.jsx"></script>
+</body>
+</html>

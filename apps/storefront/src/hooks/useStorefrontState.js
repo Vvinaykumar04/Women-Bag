@@ -1,0 +1,254 @@
+import { storeApi } from '../../../shared/services/storeApi.js';
+import { SEO_DEFAULTS, categoryPath, productPath } from "../../../shared/seo.js";
+import { useFavicon } from "../../../shared/ui.jsx";
+import { authPagePath, authReturnFor } from "../../../shared/auth-flow.js";
+import { defaultContent, normalizeContent } from "../../../shared/content.js";
+import { useAnalytics, useSeoHead } from "../../../shared/seo-store.jsx";
+import { useEffect, useState } from "react";
+const initial = () => (location.pathname.replace(/\/$/, '') || '/') + location.search;
+function useStorefrontState({
+  bootstrap = null
+} = {}) {
+  const [route, setRoute] = useState(() => typeof window === 'undefined' ? bootstrap?.route || '/' : initial()),
+    [contentSettings, setContentSettings] = useState(() => bootstrap?.content || defaultContent),
+    [products, setProducts] = useState(() => bootstrap?.products || []),
+    [categories, setCategories] = useState(() => bootstrap?.categories || []),
+    [seo, setSeo] = useState(() => bootstrap?.seo || {
+      site: SEO_DEFAULTS,
+      records: {},
+      posts: [],
+      redirects: {},
+      allowIndex: false
+    }),
+    [cart, setCart] = useState([]),
+    [wishlist, setWishlist] = useState([]),
+    [user, setUser] = useState(null),
+    [loading, setLoading] = useState(!bootstrap),
+    [error, setError] = useState(''),
+    [toast, setToast] = useState(''),
+    [coupon, setCoupon] = useState(''),
+    [lastOrder, setLastOrder] = useState(null),
+    [info, setInfo] = useState(null),
+    [cookie, setCookie] = useState(() => {
+      try {
+        return JSON.parse(localStorage.getItem('women_cookie_preferences'));
+      } catch {
+        return null;
+      }
+    }),
+    [cookieModal, setCookieModal] = useState(false),
+    [checkoutDraft, setCheckoutDraft] = useState({}),
+    [authReturn, setAuthReturn] = useState(() => authReturnFor(route));
+  const nav = p => {
+    history.pushState({}, '', p);
+    setRoute(p);
+    window.scrollTo(0, 0);
+  };
+  useEffect(() => {
+    const f = () => {
+      setRoute(initial());
+      window.scrollTo(0, 0);
+    };
+    window.addEventListener('popstate', f);
+    return () => window.removeEventListener('popstate', f);
+  }, []);
+  const flash = x => setToast(x);
+  useEffect(() => {
+    if (!toast) return;
+    let t = setTimeout(() => setToast(''), 3500);
+    return () => clearTimeout(t);
+  }, [toast]);
+  async function refresh() {
+    const [p, c, b, w, content, seoData] = await Promise.all([storeApi.products(), storeApi.categories(), storeApi.cart(), storeApi.wishlist(), storeApi.content().catch(() => null), storeApi.seo().catch(() => null)]);
+    setProducts(p);
+    setCategories(c);
+    setCart(b);
+    setWishlist(w);
+    if (content) setContentSettings(normalizeContent(content));
+    if (seoData) setSeo(seoData);
+  }
+  useEffect(() => {
+    const f = () => {
+      refresh().catch(() => {});
+    };
+    const storage = e => {
+      if (e.key === 'women_frontend_preview_v1') f();
+    };
+    window.addEventListener('focus', f);
+    window.addEventListener('storage', storage);
+    return () => {
+      window.removeEventListener('focus', f);
+      window.removeEventListener('storage', storage);
+    };
+  }, []);
+  useEffect(() => {
+    (async () => {
+      try {
+        let m = await storeApi.session();
+        setUser(m.user);
+        await refresh();
+      } catch (e) {
+        setError(e.message);
+      } finally {
+        setLoading(false);
+      }
+    })();
+  }, []);
+  const signIn = async (data, mode) => {
+    const returnTo = authReturnFor(route);
+    let r = await storeApi.authenticate(mode, {
+      method: 'POST',
+      body: data
+    });
+    setUser(r.user);
+    await refresh();
+    nav(returnTo);
+    setAuthReturn('/account');
+    flash(mode === 'signup' ? 'Account created successfully' : 'Welcome back, ' + r.user.name);
+  };
+  const signOut = async () => {
+    try {
+      await storeApi.logout({
+        method: 'POST',
+        body: {}
+      });
+      setUser(null);
+      await refresh();
+      nav('/');
+      flash('Signed out');
+    } catch (e) {
+      flash(e.message);
+    }
+  };
+  const auth = (mode = 'login') => {
+    const returnTo = authReturnFor(route);
+    setAuthReturn(returnTo);
+    nav(authPagePath(mode, returnTo));
+  };
+  const requireCheckoutLogin = () => {
+    setUser(null);
+    setAuthReturn('/checkout');
+    nav(authPagePath('login', '/checkout'));
+  };
+  const browse = (category = 'all') => nav(categoryPath(category));
+  const open = (p, v) => nav(productPath(p, v));
+  const add = async (v, n = 1) => {
+    try {
+      let current = cart.find(c => c.skuId === v.id)?.quantity || 0;
+      let b = await storeApi.cartItem(v.id, {
+        method: 'PUT',
+        body: {
+          quantity: current + n
+        }
+      });
+      setCart(b);
+      flash((v.color ? v.color + ' · ' : '') + (v.size ? v.size + ' · ' : '') + 'Added to your bag');
+      return true;
+    } catch (e) {
+      flash(e.message);
+      return false;
+    }
+  };
+  const change = async (id, n) => {
+    try {
+      let b = await storeApi.cartItem(id, {
+        method: 'PUT',
+        body: {
+          quantity: n
+        }
+      });
+      setCart(b);
+      return true;
+    } catch (e) {
+      flash(e.message);
+      return false;
+    }
+  };
+  const saveWish = async v => {
+    try {
+      let saved = wishlist.some(w => w.id === v.id);
+      await storeApi.wishlistItem(v.id, {
+        method: 'PUT',
+        body: {
+          saved: !saved
+        }
+      });
+      setWishlist(await storeApi.wishlist());
+      flash(saved ? 'Removed from wishlist' : 'Saved to wishlist');
+    } catch (e) {
+      flash(e.message);
+    }
+  };
+  const acceptCookie = value => {
+    localStorage.setItem('women_cookie_preferences', JSON.stringify(value));
+    setCookie(value);
+    setCookieModal(false);
+  };
+  const ctx = {
+    route,
+    nav,
+    browse,
+    open,
+    seo,
+    demo: false,
+    cms: contentSettings,
+    user,
+    auth,
+    signIn,
+    signOut,
+    products,
+    categories,
+    cart,
+    wishlist,
+    add,
+    change,
+    saveWish,
+    flash,
+    coupon,
+    setCoupon,
+    refresh,
+    lastOrder,
+    setLastOrder,
+    info: setInfo,
+    checkoutDraft,
+    setCheckoutDraft,
+    authReturn: authReturnFor(route),
+    setAuthReturn,
+    requireCheckoutLogin
+  };
+  useFavicon(contentSettings.branding?.favicon);
+  useAnalytics(seo.site, !!cookie?.analytics, !!seo.allowIndex && !!seo.site?.indexEnabled, route);
+  useSeoHead({
+    route,
+    products,
+    categories,
+    posts: seo.posts,
+    site: seo.site,
+    records: seo.records,
+    content: contentSettings,
+    origin: seo.origin || bootstrap?.origin || (typeof location === 'undefined' ? 'http://localhost:4300' : location.origin),
+    allowIndex: !!seo.allowIndex
+  });
+  useEffect(() => {
+    const clean = route.split('?')[0].replace(/\/$/, '') || '/',
+      redirect = seo.redirects?.[clean];
+    if (redirect) {
+      history.replaceState({}, '', redirect);
+      setRoute(redirect);
+    }
+  }, [route, seo.redirects]);
+  return {
+    ctx,
+    loading,
+    error,
+    contentSettings,
+    cookie,
+    cookieModal,
+    setCookieModal,
+    acceptCookie,
+    info,
+    setInfo,
+    toast
+  };
+}
+export { useStorefrontState };
