@@ -64,7 +64,7 @@ INSERT IGNORE INTO wh_blog_posts(slug,title,excerpt,body,category,author,image,a
 A tote often provides a spacious main compartment, making it useful for work, shopping and longer outings. Check the measurements against your laptop or other larger essentials, and consider whether you prefer a zip closure.
 
 ## The Hands-Free Crossbody
-An adjustable crossbody strap can be practical for commuting and errands. Compact models hold the essentials; larger versions offer more flexibility. Check the strap length before buying.
+An adjustable crossbody strap can be practical for commuting and errands. Compact models hold the essentials, while larger versions offer more flexibility. Check the strap length before buying.
 
 ## The Versatile Shoulder Bag
 A shoulder bag strikes a balance between practical space and a dressed-up silhouette. Choose a strap drop that feels comfortable over your everyday clothing.
