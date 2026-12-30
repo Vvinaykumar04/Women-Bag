@@ -5,15 +5,11 @@
   "framework": null,
   "rewrites": [
     {
-      "source": "/admin/:path*",
+      "source": "/admin/(.*)",
       "destination": "/admin/index.html"
     },
     {
-      "source": "/",
-      "destination": "/storefront/index.html"
-    },
-    {
-      "source": "/:path*",
+      "source": "/(.*)",
       "destination": "/storefront/index.html"
     }
   ]
