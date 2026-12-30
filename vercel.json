@@ -1,6 +1,20 @@
 
 {
   "buildCommand": "npm run build",
-  "outputDirectory": "dist/storefront",
-  "framework": null
+  "outputDirectory": "dist",
+  "framework": null,
+  "rewrites": [
+    {
+      "source": "/admin/:path*",
+      "destination": "/admin/index.html"
+    },
+    {
+      "source": "/",
+      "destination": "/storefront/index.html"
+    },
+    {
+      "source": "/:path*",
+      "destination": "/storefront/index.html"
+    }
+  ]
 }
