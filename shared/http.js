@@ -51,19 +51,28 @@ export function finish(a, name, port) {
   a.use((req, res) => res.status(404).json({
     error: 'Endpoint not found'
   }));
+
   a.use((err, req, res, next) => {
     let status = err.status || 500;
     let message = status < 500 ? err.message : 'Service error';
+
     if (err.code === 'ER_DUP_ENTRY') {
       status = 409;
       message = 'That record already exists.';
     }
+
     if (status >= 500) console.error(name, err.code || err.name);
+
     res.status(status).json({
       error: message
     });
   });
-  a.listen(port, '127.0.0.1', () => console.log(name + ' listening on ' + port));
+
+  const host = name === 'gateway' ? '0.0.0.0' : '127.0.0.1';
+
+  a.listen(port, host, () => {
+    console.log(`${name} listening on ${host}:${port}`);
+  });
 }
 export async function call(service, path, {
   method = 'GET',
