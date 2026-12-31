@@ -47,21 +47,34 @@ export function appFor(name, {
   });
   return a;
 }
-export function finish(a, name, port) {
-  a.use((req, res) => res.status(404).json({
-    error: 'Endpoint not found'
-  }));
+export function finish(app, name, port) {
+  // Handle unknown routes
+  app.use((req, res) => {
+    res.status(404).json({
+      error: 'Endpoint not found'
+    });
+  });
 
-  a.use((err, req, res, next) => {
+  // Central error handler
+  app.use((err, req, res, next) => {
     let status = err.status || 500;
-    let message = status < 500 ? err.message : 'Service error';
+    let message = status < 500
+      ? err.message
+      : 'Service error';
 
     if (err.code === 'ER_DUP_ENTRY') {
       status = 409;
       message = 'That record already exists.';
     }
 
-    if (status >= 500) console.error(name, err.code || err.name);
+    // Log actual database/service error in Render
+    if (status >= 500) {
+      console.error(`[${name}] Database/Service Error:`, {
+        code: err.code,
+        message: err.sqlMessage || err.message,
+        sqlState: err.sqlState
+      });
+    }
 
     res.status(status).json({
       error: message
@@ -70,7 +83,7 @@ export function finish(a, name, port) {
 
   const host = name === 'gateway' ? '0.0.0.0' : '127.0.0.1';
 
-  a.listen(port, host, () => {
+  app.listen(port, host, () => {
     console.log(`${name} listening on ${host}:${port}`);
   });
 }
