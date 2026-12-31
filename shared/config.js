@@ -29,7 +29,7 @@ export const cfg = {
   },
   key: process.env.INTERNAL_SERVICE_KEY,
   ports: {
-    gateway: Number(process.env.GATEWAY_PORT || 4300),
+    gateway: Number(process.env.PORT || process.env.GATEWAY_PORT || 4300),
     identity: Number(process.env.IDENTITY_PORT || 4301),
     catalog: Number(process.env.CATALOG_PORT || 4302),
     commerce: Number(process.env.COMMERCE_PORT || 4303),
