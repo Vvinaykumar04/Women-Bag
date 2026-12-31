@@ -63,7 +63,7 @@ const select = 'SELECT s.id,s.product_id AS productId,s.sku,s.price_paise AS pri
 export async function readSkus(ids, conn, includeInactive = false) {
   if (!ids.length) return [];
   const rv = await rows(select + ' WHERE s.id IN (' + ids.map(() => '?').join(',') + ')' + (includeInactive ? '' : ' AND s.active=1 AND p.active=1 AND k.active=1'), ids, conn);
-  const im = await rows('SELECT sku_id AS skuId,asset,tile_col AS col,tile_row AS row,crop_x AS x,crop_y AS y,crop_f AS f,label FROM wh_catalog_sku_images WHERE sku_id IN (' + ids.map(() => '?').join(',') + ') ORDER BY position', ids, conn);
+  const im = await rows('SELECT sku_id AS skuId,asset,tile_col AS col,tile_row AS tileRow,crop_x AS x,crop_y AS y,crop_f AS f,label FROM wh_catalog_sku_images WHERE sku_id IN (' + ids.map(() => '?').join(',') + ') ORDER BY position', ids, conn);
   return rv.map(({
     groupImages,
     ...v
@@ -80,7 +80,7 @@ export async function readSkus(ids, conn, includeInactive = false) {
       asset: i.asset,
       direct: isDirectImage(i.asset),
       col: Number(i.col),
-      row: Number(i.row),
+      row: Number(i.tileRow),
       x: Number(i.x),
       y: Number(i.y),
       f: Number(i.f),
@@ -312,12 +312,12 @@ async function checkedMatrix(conn, mode, body, allowEmpty = false, productId = n
   };
 }
 async function legacyImagesForGroup(conn, productId, key) {
-  const r = await rows('SELECT i.asset,i.tile_col AS col,i.tile_row AS row,i.crop_x AS x,i.crop_y AS y,i.crop_f AS f,i.label FROM wh_catalog_sku_images i JOIN wh_catalog_skus s ON s.id=i.sku_id LEFT JOIN wh_catalog_colors c ON c.id=s.color_id WHERE s.product_id=? AND s.id=(SELECT MIN(s2.id) FROM wh_catalog_skus s2 LEFT JOIN wh_catalog_colors c2 ON c2.id=s2.color_id WHERE s2.product_id=? AND (CASE WHEN c2.id IS NULL THEN ? ELSE CONCAT(?,LOWER(c2.name)) END)=?) ORDER BY i.position', [productId, productId, 'all', 'color:', key], conn);
+  const r = await rows('SELECT i.asset,i.tile_col AS col,i.tile_row AS tileRow,i.crop_x AS x,i.crop_y AS y,i.crop_f AS f,i.label FROM wh_catalog_sku_images i JOIN wh_catalog_skus s ON s.id=i.sku_id LEFT JOIN wh_catalog_colors c ON c.id=s.color_id WHERE s.product_id=? AND s.id=(SELECT MIN(s2.id) FROM wh_catalog_skus s2 LEFT JOIN wh_catalog_colors c2 ON c2.id=s2.color_id WHERE s2.product_id=? AND (CASE WHEN c2.id IS NULL THEN ? ELSE CONCAT(?,LOWER(c2.name)) END)=?) ORDER BY i.position', [productId, productId, 'all', 'color:', key], conn);
   return r.map(i => ({
     asset: i.asset,
     direct: isDirectImage(i.asset),
     col: Number(i.col),
-    row: Number(i.row),
+    i.tile_row AS tileRow
     x: Number(i.x),
     y: Number(i.y),
     f: Number(i.f),
