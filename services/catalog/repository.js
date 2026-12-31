@@ -311,19 +311,26 @@ async function checkedMatrix(conn, mode, body, allowEmpty = false, productId = n
     groups: matrix.groups
   };
 }
+
 async function legacyImagesForGroup(conn, productId, key) {
-  const r = await rows('SELECT i.asset,i.tile_col AS col,i.tile_row AS tileRow,i.crop_x AS x,i.crop_y AS y,i.crop_f AS f,i.label FROM wh_catalog_sku_images i JOIN wh_catalog_skus s ON s.id=i.sku_id LEFT JOIN wh_catalog_colors c ON c.id=s.color_id WHERE s.product_id=? AND s.id=(SELECT MIN(s2.id) FROM wh_catalog_skus s2 LEFT JOIN wh_catalog_colors c2 ON c2.id=s2.color_id WHERE s2.product_id=? AND (CASE WHEN c2.id IS NULL THEN ? ELSE CONCAT(?,LOWER(c2.name)) END)=?) ORDER BY i.position', [productId, productId, 'all', 'color:', key], conn);
+  const r = await rows(
+    'SELECT i.asset,i.tile_col AS col,i.tile_row AS tileRow,i.crop_x AS x,i.crop_y AS y,i.crop_f AS f,i.label FROM wh_catalog_sku_images i JOIN wh_catalog_skus s ON s.id=i.sku_id LEFT JOIN wh_catalog_colors c ON c.id=s.color_id WHERE s.product_id=? AND s.id=(SELECT MIN(s2.id) FROM wh_catalog_skus s2 LEFT JOIN wh_catalog_colors c2 ON c2.id=s2.color_id WHERE s2.product_id=? AND (CASE WHEN c2.id IS NULL THEN ? ELSE CONCAT(?,LOWER(c2.name)) END)=?) ORDER BY i.position',
+    [productId, productId, 'all', 'color:', key],
+    conn
+  );
+
   return r.map(i => ({
     asset: i.asset,
     direct: isDirectImage(i.asset),
     col: Number(i.col),
-    i.tile_row AS tileRow
+    row: Number(i.tileRow),
     x: Number(i.x),
     y: Number(i.y),
     f: Number(i.f),
     label: i.label
   }));
 }
+
 async function persistGalleryGroups(conn, productId, groups) {
   for (const g of groups) {
     let [existing] = await rows('SELECT images_json FROM wh_catalog_gallery_groups WHERE product_id=? AND scope_key=? FOR UPDATE', [productId, g.key], conn);
