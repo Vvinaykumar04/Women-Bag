@@ -5,6 +5,18 @@
   "framework": null,
   "rewrites": [
     {
+      "source": "/api/:path*",
+      "destination": "https://women-bag-admin.onrender.com/api/:path*"
+    },
+    {
+      "source": "/uploads/:path*",
+      "destination": "https://women-bag-admin.onrender.com/uploads/:path*"
+    },
+    {
+      "source": "/assets/:path*",
+      "destination": "/storefront/assets/:path*"
+    },
+    {
       "source": "/admin",
       "destination": "/admin/index.html"
     },
