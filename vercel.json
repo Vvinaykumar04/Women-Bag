@@ -17,6 +17,10 @@
       "destination": "/storefront/assets/:path*"
     },
     {
+      "source": "/theme-:hash.css",
+      "destination": "/storefront/theme-:hash.css"
+    },
+    {
       "source": "/admin",
       "destination": "/admin/index.html"
     },
