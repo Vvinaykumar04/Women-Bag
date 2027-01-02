@@ -4,7 +4,10 @@ import { useFavicon } from "../../../shared/ui.jsx";
 import { authPagePath, authReturnFor } from "../../../shared/auth-flow.js";
 import { defaultContent, normalizeContent } from "../../../shared/content.js";
 import { useAnalytics, useSeoHead } from "../../../shared/seo-store.jsx";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+const FOCUS_REFRESH_MS = 60_000;
+// Keeping the old reference avoids re-running effects such as the cart quote.
+const keepIfSame = next => old => JSON.stringify(old) === JSON.stringify(next) ? old : next;
 const initial = () => (location.pathname.replace(/\/$/, '') || '/') + location.search;
 function useStorefrontState({
   bootstrap = null
@@ -39,6 +42,8 @@ function useStorefrontState({
     [cookieModal, setCookieModal] = useState(false),
     [checkoutDraft, setCheckoutDraft] = useState({}),
     [authReturn, setAuthReturn] = useState(() => authReturnFor(route));
+  // Counts cart/wishlist updates so a slow background refresh cannot undo them.
+  const bagVersion = useRef(0);
   const nav = p => {
     history.pushState({}, '', p);
     setRoute(p);
@@ -58,26 +63,36 @@ function useStorefrontState({
     let t = setTimeout(() => setToast(''), 3500);
     return () => clearTimeout(t);
   }, [toast]);
-  async function refresh() {
-    const [p, c, b, w, content, seoData] = await Promise.all([storeApi.products(), storeApi.categories(), storeApi.cart(), storeApi.wishlist(), storeApi.content().catch(() => null), storeApi.seo().catch(() => null)]);
+  async function refresh({ silent = false } = {}) {
+    const options = { silent },
+      version = bagVersion.current;
+    const [p, c, b, w, content, seoData] = await Promise.all([storeApi.products(options), storeApi.categories(options), storeApi.cart(options), storeApi.wishlist(options), storeApi.content(options).catch(() => null), storeApi.seo(options).catch(() => null)]);
     setProducts(p);
     setCategories(c);
-    setCart(b);
-    setWishlist(w);
+    if (!silent || version === bagVersion.current) {
+      if (!silent) bagVersion.current++;
+      setCart(keepIfSame(b));
+      setWishlist(keepIfSame(w));
+    }
     if (content) setContentSettings(normalizeContent(content));
     if (seoData) setSeo(seoData);
   }
   useEffect(() => {
+    let last = Date.now();
     const f = () => {
-      refresh().catch(() => {});
+      last = Date.now();
+      refresh({ silent: true }).catch(() => {});
+    };
+    const focus = () => {
+      if (Date.now() - last >= FOCUS_REFRESH_MS) f();
     };
     const storage = e => {
       if (e.key === 'women_frontend_preview_v1') f();
     };
-    window.addEventListener('focus', f);
+    window.addEventListener('focus', focus);
     window.addEventListener('storage', storage);
     return () => {
-      window.removeEventListener('focus', f);
+      window.removeEventListener('focus', focus);
       window.removeEventListener('storage', storage);
     };
   }, []);
@@ -141,6 +156,7 @@ function useStorefrontState({
           quantity: current + n
         }
       });
+      bagVersion.current++;
       setCart(b);
       flash((v.color ? v.color + ' · ' : '') + (v.size ? v.size + ' · ' : '') + 'Added to your bag');
       return true;
@@ -157,6 +173,7 @@ function useStorefrontState({
           quantity: n
         }
       });
+      bagVersion.current++;
       setCart(b);
       return true;
     } catch (e) {
@@ -173,7 +190,9 @@ function useStorefrontState({
           saved: !saved
         }
       });
-      setWishlist(await storeApi.wishlist());
+      const next = await storeApi.wishlist();
+      bagVersion.current++;
+      setWishlist(next);
       flash(saved ? 'Removed from wishlist' : 'Saved to wishlist');
     } catch (e) {
       flash(e.message);

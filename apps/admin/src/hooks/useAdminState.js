@@ -20,13 +20,14 @@ function useAdminState() {
   const [branding, setBranding] = useState(defaultBranding);
   useFavicon(branding.favicon);
   useEffect(() => {
-    const loadBranding = () => storeApi.content().then(c => setBranding(normalizeBranding(c.branding))).catch(() => {});
+    const loadBranding = options => storeApi.content(options).then(c => setBranding(normalizeBranding(c.branding))).catch(() => {});
+    const reload = () => loadBranding({ silent: true });
     loadBranding();
-    window.addEventListener('focus', loadBranding);
-    window.addEventListener('storage', loadBranding);
+    window.addEventListener('focus', reload);
+    window.addEventListener('storage', reload);
     return () => {
-      window.removeEventListener('focus', loadBranding);
-      window.removeEventListener('storage', loadBranding);
+      window.removeEventListener('focus', reload);
+      window.removeEventListener('storage', reload);
     };
   }, []);
   const nav = p => {

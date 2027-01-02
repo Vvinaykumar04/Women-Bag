@@ -56,3 +56,20 @@ test('frontend API clients keep existing gateway routes and mutation contracts',
     globalThis.fetch = previous;
   }
 });
+
+test('silent requests never trigger the page loader', async () => {
+  const { getLoading } = await import('../apps/shared/services/api.js');
+  const original = globalThis.fetch;
+  globalThis.fetch = async () => ({ ok: true, json: async () => [] });
+  try {
+    const silent = storeApi.products({ silent: true });
+    assert.equal(getLoading(), false);
+    await silent;
+    const normal = storeApi.products();
+    assert.equal(getLoading(), true);
+    await normal;
+    assert.equal(getLoading(), false);
+  } finally {
+    globalThis.fetch = original;
+  }
+});

@@ -52,7 +52,9 @@ const loadingSubscribe = fn => {
 const notifyLoading = () => {
   for (const fn of loadingListeners) fn();
 };
-async function api(path, options = {}) {
+// Silent requests run in the background without showing the page loader.
+async function api(path, { silent = false, ...options } = {}) {
+  if (silent) return transport(path, options);
   ++requests;
   notifyLoading();
   try {
