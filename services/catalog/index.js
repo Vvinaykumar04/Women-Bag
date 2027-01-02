@@ -1,3 +1,4 @@
+import { getSmtp, saveSmtp, sendTest, notifyContact } from './mailer.js';
 import { seoSnapshot, saveSite, saveSeoEntry, saveBlog } from './seo.js';
 import { defaultContent, normalizeContent, contentSizeError, cmsImage, normalizeBranding, imageLink } from '../../apps/shared/content.js';
 import { cfg } from '../../shared/config.js';
@@ -18,7 +19,18 @@ app.post('/contact', async (req, res) => {
     ok: true,
     id: Number(r.insertId)
   });
+  // Runs after the response so a slow mail server never delays the customer.
+  notifyContact({
+    name,
+    email,
+    phone,
+    subject,
+    message
+  });
 });
+app.get('/smtp', async (req, res) => res.json(await getSmtp()));
+app.put('/smtp', async (req, res) => res.json(await saveSmtp(req.body)));
+app.post('/smtp/test', async (req, res) => res.json(await sendTest()));
 app.get('/messages', async (req, res) => res.json(await rows('SELECT id,name,email,phone,subject,message,status,created_at AS createdAt FROM wh_content_messages ORDER BY id DESC LIMIT 500')));
 app.patch('/messages/:id', async (req, res) => {
   const id = positive(req.params.id);

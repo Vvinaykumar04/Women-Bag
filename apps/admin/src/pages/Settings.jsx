@@ -1,4 +1,5 @@
 import { BrandingSettings } from "../features/settings/BrandingSettings.jsx";
+import { SmtpSettings } from "../features/settings/SmtpSettings.jsx";
 import React from "react";
 function settingsPage(state) {
   const {
@@ -10,9 +11,10 @@ function settingsPage(state) {
     subtitle = '',
     title = '';
   title = 'Store Settings';
-  subtitle = 'Manage branding, favicon, social links and store settings.';
+  subtitle = 'Manage branding, favicon, social links, email (SMTP) and store settings.';
   content = <div className="branding-settings">
     <BrandingSettings onSaved={setBranding} />
+    <SmtpSettings />
     <section className="panel admin-settings">
       <h3>Store Information</h3>
       <dl className="settings-dl">

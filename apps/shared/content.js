@@ -222,9 +222,10 @@ export const defaultContent = {
       title: 'Get In Touch',
       intro: 'Have a question or want to work with us? We would love to hear from you. Fill out the form or contact us using the details below.',
       body: 'Feel free to reach out to us through any of the following details.',
-      email: '',
-      phone: '',
-      address: ''
+      email: 'errovin.offical@gmail.com',
+      // Placeholder until the business number is set in Admin → Pages & Content.
+      phone: '+91 00000 00000',
+      address: 'Ekma, Chapra, Bihar, India'
     },
     shipping: {
       title: 'Shipping & Returns',
@@ -541,9 +542,9 @@ export function normalizeContent(input) {
     if (k === 'contact') {
       let e = str(q.email, '', 180),
         p = str(q.phone, '', 30);
-      v.email = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e) ? e : '';
-      v.phone = /^\+?[0-9 ()-]{7,30}$/.test(p) ? p : '';
-      v.address = str(q.address, '', 500);
+      v.email = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e) ? e : v.email;
+      v.phone = /^\+?[0-9 ()-]{7,30}$/.test(p) ? p : v.phone;
+      v.address = str(q.address, v.address, 500) || v.address;
     }
   }
   return d;

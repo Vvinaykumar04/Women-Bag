@@ -63,11 +63,12 @@ Admin image editors accept direct HTTPS links or local JPG/PNG/WebP/AVIF selecti
 - **Admin → Categories:** create, edit, enable or disable categories; update category card images.
 - **Admin → Pages & Content:** homepage sections, banners, testimonial images/text, About Us, Contact Us, login/signup images and Terms & Conditions, Privacy Policy and Return Policy. Publish changes without rebuilding.
 - **Admin → Contact Messages:** view and mark Contact Us enquiries as read.
+- **Admin → Settings → Email (SMTP) Settings:** add or change the SMTP account that emails new enquiries to the store, and send a test email. Requires migration 012. The password is encrypted with a key derived from `INTERNAL_SERVICE_KEY`; enter it again if that key changes.
 - **Admin → Settings:** website logo, browser favicon and social profile URLs; all images support HTTPS links or file uploads. Profile icons open in new tabs.
 - **Admin → Offers / Coupons / Users / Track Order:** SKU-specific offers, coupons, customer records and order tracking/status.
 - Branded page loader appears when loading takes time. Tablet layout tested at 822 × 751; two product cards per row and aligned footer navigation.
 
-The ZIP contains the updated full-stack source, all eleven database migrations and the sample gallery assets. It intentionally does not contain database records, private `.env` credentials, uploaded customer assets, build output or dependency folders. Run the setup steps above. Actual live payment, password reset email and courier integrations are not configured.
+The ZIP contains the updated full-stack source, all twelve database migrations and the sample gallery assets. It intentionally does not contain database records, private `.env` credentials, uploaded customer assets, build output or dependency folders. Run the setup steps above. Actual live payment, password reset email and courier integrations are not configured.
 
 ### Product Details JSON (Migration 008)
 Migration `008_product_details_json.sql` adds a nullable JSON column named `product_details` to both `wh_catalog_products` and `wh_catalog_skus`. Existing rows remain valid and retain their current Product Details and About This Item display. Run the migrations before starting the updated server.

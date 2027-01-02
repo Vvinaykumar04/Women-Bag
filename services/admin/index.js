@@ -41,6 +41,15 @@ app.patch('/messages/:id', async (req, res) => res.json(await call('catalog', '/
   method: 'PATCH',
   body: req.body
 })));
+app.get('/smtp', async (req, res) => res.json(await call('catalog', '/smtp')));
+app.put('/smtp', async (req, res) => res.json(await call('catalog', '/smtp', {
+  method: 'PUT',
+  body: req.body
+})));
+app.post('/smtp/test', async (req, res) => res.json(await call('catalog', '/smtp/test', {
+  method: 'POST',
+  body: {}
+})));
 app.get('/branding', async (req, res) => res.json(await call('catalog', '/branding')));
 app.put('/branding', async (req, res) => res.json(await call('catalog', '/branding', {
   method: 'PUT',

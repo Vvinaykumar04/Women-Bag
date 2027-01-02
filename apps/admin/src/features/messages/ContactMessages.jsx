@@ -44,9 +44,9 @@ function ContactMessages() {
     <Notice message={err} />
     <Table
       title="Contact Enquiries"
-      headers={['Received', 'Name', 'Email', 'Subject', 'Status', 'Action']}
+      headers={['Received', 'Name', 'Email / Phone', 'Subject / Message', 'Status', 'Action']}
       records={list}
-      searchText={m => m.name + ' ' + m.email + ' ' + m.subject}
+      searchText={m => m.name + ' ' + m.email + ' ' + (m.phone || '') + ' ' + m.subject + ' ' + m.message}
       row={m => <>
         <td>
           {new Date(m.createdAt).toLocaleString('en-IN')}
@@ -56,11 +56,21 @@ function ContactMessages() {
         </td>
         <td>
           {m.email}
+          {m.phone && <><br /><small>{m.phone}</small></>}
         </td>
-        <td>
+        <td style={{
+          whiteSpace: 'normal',
+          minWidth: 200,
+          maxWidth: 240,
+          overflowWrap: 'anywhere'
+        }}>
           <strong>
             {m.subject}
           </strong>
+          <br />
+          <small style={{
+            whiteSpace: 'normal'
+          }}>{m.message.length > 80 ? m.message.slice(0, 80) + '…' : m.message}</small>
         </td>
         <td>
           <Status s={m.status === 'read' ? 'Read' : 'Unread'} />
