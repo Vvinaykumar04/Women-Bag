@@ -801,6 +801,13 @@ html,body,#root,#app{max-width:100%;min-width:0}
 .foot .brand-logo-default,.brand-page-loader .brand-logo-default{height:auto}
 .sidebar-brand .brand-logo-default{max-width:min(175px,100%)}
 .admin-login-brand .brand-logo-default{max-width:min(240px,100%)}
+/* Storefront logo lockup: tagline centred under the logo (indent offsets trailing letter-spacing) */
+.brand-home,.header .brand-home{align-items:center;text-align:center}
+.brand-home .brand-logo-image{max-width:160px;max-height:40px}
+.brand-home .brand-sub,.header .brand-home .brand-sub{text-indent:.19em;text-align:center;white-space:nowrap}
+.brand-page-loader .brand-logo-image{max-width:min(230px,70vw);max-height:68px}
+.brand-page-loader .brand-loader-sub{text-indent:.25em}
+@media(max-width:700px){.brand-home .brand-logo-image{max-width:120px;max-height:33px}}
 
 /* Flexible JSON detail editor and customer preview */
 .product-json-editor{grid-column:1/-1;min-width:0;border:1px solid #e5dcd7;border-radius:9px;padding:16px;background:#fcfaf9;margin:10px 0}
