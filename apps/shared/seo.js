@@ -323,7 +323,7 @@ export function getPageSeo({
       '@type': 'Organization',
       name: brand,
       url: absolute('/'),
-      logo: absolute(content.branding?.logo || '/assets/favicon.svg')
+      logo: absolute(content.branding?.logo || '/assets/errovin-icon.png')
     });
     if (r.kind === 'product') {
       const p = r.p,

@@ -47,17 +47,17 @@ function BrandingSettings({
   </section>;
   return <section className="panel branding-panel">
     <h3>Branding &amp; Social Links</h3>
-    <p className="branding-setting-help">Change the visual identity across the storefront, admin and browser tab. Reset restores the original WOMEN. design.</p>
+    <p className="branding-setting-help">Change the visual identity across the storefront, admin and browser tab. Reset restores the original ERROVIN design.</p>
     <div className="cms-media-grid">
       <CmsImageField
         label="Website Logo"
-        emptyLabel="Default WOMEN. Logo"
+        emptyLabel="Default ERROVIN Logo"
         value={draft.logo}
         onChange={v => change('logo', v)}
       />
       <CmsImageField
         label="Browser Favicon"
-        emptyLabel="Default WOMEN. Favicon"
+        emptyLabel="Default ERROVIN Favicon"
         value={draft.favicon}
         onChange={v => change('favicon', v)}
       />

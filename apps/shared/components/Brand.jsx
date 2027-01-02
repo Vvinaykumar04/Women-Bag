@@ -1,18 +1,24 @@
 import React from "react";
+// tone="light" is the white logo, for dark backgrounds.
 function BrandLogo({
   image = '',
-  className = 'wordmark'
+  tone = 'dark'
 }) {
   const [failed, setFailed] = React.useState(false);
   React.useEffect(() => setFailed(false), [image]);
   return image && !failed ? <img
     className="brand-logo-image"
     src={image}
-    alt="WOMEN."
+    alt="ERROVIN"
     referrerPolicy="no-referrer"
     onError={() => setFailed(true)}
-  /> : <div className={className}>WOMEN<span>.</span>
-  </div>;
+  /> : <img
+    className="brand-logo-image brand-logo-default"
+    src={tone === 'light' ? '/assets/errovin-logo-white.svg' : '/assets/errovin-logo.svg'}
+    width="356"
+    height="40"
+    alt="ERROVIN"
+  />;
 }
 function useFavicon(image) {
   React.useEffect(() => {
@@ -22,7 +28,7 @@ function useFavicon(image) {
       link.rel = 'icon';
       document.head.append(link);
     }
-    link.href = image || '/assets/favicon.svg';
+    link.href = image || '/assets/errovin-favicon.svg';
   }, [image]);
 }
 function Brand({

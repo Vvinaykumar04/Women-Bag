@@ -7,7 +7,7 @@ function BrandedLoader({
 }) {
   return <div className={'brand-page-loader' + (initial ? ' brand-loader-initial' : '')} role="status" aria-label="Loading page">
     <div className="brand-page-loader-inner">
-      <BrandLogo image={logo} className="brand-loader-wordmark" />
+      <BrandLogo image={logo} />
       <div className="brand-loader-sub">The Art Of Carrying</div>
       <div className="brand-loader-spinner" aria-hidden="true" />
     </div>

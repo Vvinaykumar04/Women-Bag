@@ -10,7 +10,7 @@ function AdminLogin({
   return <main className="admin-login">
     <aside className="admin-login-brand">
       <div>
-        <BrandLogo image={branding?.logo} />
+        <BrandLogo image={branding?.logo} tone="light" />
         <div className="brand-sub">Commerce Studio</div>
       </div>
       <div>

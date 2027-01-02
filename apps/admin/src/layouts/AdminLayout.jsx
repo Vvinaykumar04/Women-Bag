@@ -42,7 +42,7 @@ function AdminLayout({
         paddingLeft: 10
       }}>
         <div>
-          <BrandLogo image={branding.logo} />
+          <BrandLogo image={branding.logo} tone="light" />
           <div className="brand-sub">Commerce Studio</div>
         </div>
         <button

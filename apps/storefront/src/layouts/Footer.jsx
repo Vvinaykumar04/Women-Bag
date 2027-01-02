@@ -67,7 +67,7 @@ function Footer({
     <div className="wrap">
       <div className="foot-grid">
         <div>
-          <BrandLogo image={s.cms.branding?.logo} />
+          <BrandLogo image={s.cms.branding?.logo} tone="light" />
           <p style={{
             marginTop: 14
           }}>Considered design. Timeless style.<br />Made for every version of you.</p>
