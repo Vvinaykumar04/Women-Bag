@@ -52,9 +52,11 @@ const loadingSubscribe = fn => {
 const notifyLoading = () => {
   for (const fn of loadingListeners) fn();
 };
-// Silent requests run in the background without showing the page loader.
+// The page loader is only for page data that has not arrived yet. Silent requests
+// and storefront actions (bag, wishlist, forms) show progress on their own controls.
 async function api(path, { silent = false, ...options } = {}) {
-  if (silent) return transport(path, options);
+  const storeAction = path.startsWith('/store/') && (options.method || 'GET').toUpperCase() !== 'GET';
+  if (silent || storeAction) return transport(path, options);
   ++requests;
   notifyLoading();
   try {

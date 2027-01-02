@@ -52,8 +52,8 @@ function ProductCard({
         </span>}
         </span>
       <Options p={p} v={v} onChange={setV} />
-      <button className="btn secondary card-add" disabled={v.stock < 1} onClick={() => s.add(v)}>
-          {v.stock < 1 ? 'Out Of Stock' : 'Add To Bag'}
+      <button className="btn secondary card-add" disabled={v.stock < 1 || s.pending[v.id]} onClick={() => s.add(v)}>
+          {v.stock < 1 ? 'Out Of Stock' : s.pending[v.id] ? 'Adding…' : 'Add To Bag'}
         </button>
     </div>
   </article>;

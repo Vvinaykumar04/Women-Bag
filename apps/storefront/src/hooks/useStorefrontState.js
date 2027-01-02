@@ -25,6 +25,7 @@ function useStorefrontState({
     }),
     [cart, setCart] = useState([]),
     [wishlist, setWishlist] = useState([]),
+    [pending, setPending] = useState({}),
     [user, setUser] = useState(null),
     [loading, setLoading] = useState(!bootstrap),
     [error, setError] = useState(''),
@@ -44,6 +45,25 @@ function useStorefrontState({
     [authReturn, setAuthReturn] = useState(() => authReturnFor(route));
   // Counts cart/wishlist updates so a slow background refresh cannot undo them.
   const bagVersion = useRef(0);
+  // Bag updates run one at a time so an older response cannot replace a newer one.
+  const bagQueue = useRef(Promise.resolve());
+  const updateBag = async (id, quantity) => {
+    setPending(x => ({ ...x, [id]: true }));
+    const request = bagQueue.current.then(() => storeApi.cartItem(id, {
+      method: 'PUT',
+      body: {
+        quantity
+      }
+    }));
+    bagQueue.current = request.catch(() => {});
+    try {
+      const b = await request;
+      bagVersion.current++;
+      setCart(b);
+    } finally {
+      setPending(x => ({ ...x, [id]: false }));
+    }
+  };
   const nav = p => {
     history.pushState({}, '', p);
     setRoute(p);
@@ -63,14 +83,15 @@ function useStorefrontState({
     let t = setTimeout(() => setToast(''), 3500);
     return () => clearTimeout(t);
   }, [toast]);
-  async function refresh({ silent = false } = {}) {
-    const options = { silent },
+  // The first load is covered by `loading`, so these requests never need the page loader.
+  async function refresh({ background = false } = {}) {
+    const options = { silent: true },
       version = bagVersion.current;
     const [p, c, b, w, content, seoData] = await Promise.all([storeApi.products(options), storeApi.categories(options), storeApi.cart(options), storeApi.wishlist(options), storeApi.content(options).catch(() => null), storeApi.seo(options).catch(() => null)]);
     setProducts(p);
     setCategories(c);
-    if (!silent || version === bagVersion.current) {
-      if (!silent) bagVersion.current++;
+    if (!background || version === bagVersion.current) {
+      if (!background) bagVersion.current++;
       setCart(keepIfSame(b));
       setWishlist(keepIfSame(w));
     }
@@ -81,7 +102,7 @@ function useStorefrontState({
     let last = Date.now();
     const f = () => {
       last = Date.now();
-      refresh({ silent: true }).catch(() => {});
+      refresh({ background: true }).catch(() => {});
     };
     const focus = () => {
       if (Date.now() - last >= FOCUS_REFRESH_MS) f();
@@ -99,7 +120,7 @@ function useStorefrontState({
   useEffect(() => {
     (async () => {
       try {
-        let m = await storeApi.session();
+        let m = await storeApi.session({ silent: true });
         setUser(m.user);
         await refresh();
       } catch (e) {
@@ -150,14 +171,7 @@ function useStorefrontState({
   const add = async (v, n = 1) => {
     try {
       let current = cart.find(c => c.skuId === v.id)?.quantity || 0;
-      let b = await storeApi.cartItem(v.id, {
-        method: 'PUT',
-        body: {
-          quantity: current + n
-        }
-      });
-      bagVersion.current++;
-      setCart(b);
+      await updateBag(v.id, current + n);
       flash((v.color ? v.color + ' · ' : '') + (v.size ? v.size + ' · ' : '') + 'Added to your bag');
       return true;
     } catch (e) {
@@ -167,14 +181,7 @@ function useStorefrontState({
   };
   const change = async (id, n) => {
     try {
-      let b = await storeApi.cartItem(id, {
-        method: 'PUT',
-        body: {
-          quantity: n
-        }
-      });
-      bagVersion.current++;
-      setCart(b);
+      await updateBag(id, n);
       return true;
     } catch (e) {
       flash(e.message);
@@ -190,7 +197,7 @@ function useStorefrontState({
           saved: !saved
         }
       });
-      const next = await storeApi.wishlist();
+      const next = await storeApi.wishlist({ silent: true });
       bagVersion.current++;
       setWishlist(next);
       flash(saved ? 'Removed from wishlist' : 'Saved to wishlist');
@@ -219,6 +226,7 @@ function useStorefrontState({
     categories,
     cart,
     wishlist,
+    pending,
     add,
     change,
     saveWish,

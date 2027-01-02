@@ -158,11 +158,11 @@ function ProductDetailContent({
             <button onClick={() => setQty(Math.min(99, Math.max(1, v.stock), qty + 1))}>+</button>
           </div>
         </div>
-          <button className="btn purchase-add" disabled={!v.stock} onClick={() => s.add(v, qty)}>
-          <Icon name="bag" /> Add To Bag</button>
+          <button className="btn purchase-add" disabled={!v.stock || s.pending[v.id]} onClick={() => s.add(v, qty)}>
+          <Icon name="bag" /> {s.pending[v.id] ? 'Adding…' : 'Add To Bag'}</button>
           <button
             className="btn secondary purchase-buy"
-            disabled={!v.stock}
+            disabled={!v.stock || s.pending[v.id]}
             onClick={async () => {
           if (await s.add(v, qty)) s.nav('/checkout');
         }}

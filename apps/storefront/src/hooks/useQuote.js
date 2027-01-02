@@ -4,9 +4,11 @@ import { useShop } from "../context/ShopContext.jsx";
 function useQuote() {
   const s = useShop(),
     [quote, setQuote] = useState(null),
-    [err, setErr] = useState('');
+    [err, setErr] = useState(''),
+    [updating, setUpdating] = useState(true);
   useEffect(() => {
     let live = true;
+    setUpdating(true);
     storeApi.quote({
       method: 'POST',
       body: {
@@ -22,6 +24,8 @@ function useQuote() {
         setQuote(null);
         setErr(e.message);
       }
+    }).finally(() => {
+      if (live) setUpdating(false);
     });
     return () => {
       live = false;
@@ -29,7 +33,8 @@ function useQuote() {
   }, [s.cart, s.coupon]);
   return {
     quote,
-    err
+    err,
+    updating
   };
 }
 export { useQuote };

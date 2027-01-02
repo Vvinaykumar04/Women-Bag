@@ -59,7 +59,7 @@ function Checkout() {
     id = useRef(crypto.randomUUID());
   useEffect(() => {
     let active = true;
-    storeApi.checkoutCapabilities().then(v => {
+    storeApi.checkoutCapabilities({ silent: true }).then(v => {
       if (active) {
         setCapabilities(v);
         setPayment(p => v.methods.includes(p) ? p : 'cod');

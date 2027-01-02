@@ -34,7 +34,7 @@ function Wishlist() {
           <small className="wishlist-stock">
             {v.stock ? 'In Stock' : 'Unavailable'}
           </small>
-          <button className="btn secondary card-add" disabled={!v.stock} onClick={() => s.add(v)}>Add To Bag</button>
+          <button className="btn secondary card-add" disabled={!v.stock || s.pending[v.id]} onClick={() => s.add(v)}>{s.pending[v.id] ? 'Adding…' : 'Add To Bag'}</button>
           <button className="text-btn change-variant" onClick={() => s.nav('/product/' + v.slug + '?sku=' + v.id)}>View Product</button>
         </div>
       </article>)}

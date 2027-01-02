@@ -8,7 +8,8 @@ function Summary({
   const s = useShop(),
     {
       quote,
-      err
+      err,
+      updating
     } = useQuote(),
     [code, setCode] = useState(s.coupon);
   return <aside className="box summary">
@@ -30,6 +31,7 @@ function Summary({
       </strong>
     </div>)}
     <Notice message={err} />
+    {updating && <small className="muted" role="status">Updating Total…</small>}
     {quote && <>
       <div className="row between">
         <span>Subtotal</span>
@@ -77,7 +79,7 @@ function Summary({
         display: 'block',
         margin: '8px 0 15px'
       }}>Try WELCOME10.</small>
-      <button className="btn" disabled={!quote || !!err} onClick={() => s.nav('/checkout')}>Proceed To Checkout</button>
+      <button className="btn" disabled={!quote || !!err || updating} onClick={() => s.nav('/checkout')}>Proceed To Checkout</button>
     </>}
   </aside>;
 }

@@ -65,6 +65,10 @@ test('silent requests never trigger the page loader', async () => {
     const silent = storeApi.products({ silent: true });
     assert.equal(getLoading(), false);
     await silent;
+    globalThis.fetch = async () => ({ ok: true, json: async () => ({ token: 'test-csrf' }) });
+    const action = storeApi.cartItem(1, { method: 'PUT', body: { quantity: 1 } });
+    assert.equal(getLoading(), false);
+    await action;
     const normal = storeApi.products();
     assert.equal(getLoading(), true);
     await normal;

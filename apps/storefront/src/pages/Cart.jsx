@@ -31,11 +31,11 @@ function Cart() {
             <div className="qty" style={{
               marginTop: 10
             }}>
-              <button onClick={() => s.change(c.skuId, c.quantity - 1)}>−</button>
+              <button disabled={s.pending[c.skuId]} onClick={() => s.change(c.skuId, c.quantity - 1)}>−</button>
               <span>
                 {c.quantity}
               </span>
-              <button onClick={() => s.change(c.skuId, c.quantity + 1)}>+</button>
+              <button disabled={s.pending[c.skuId]} onClick={() => s.change(c.skuId, c.quantity + 1)}>+</button>
             </div>
           </div>
           <div>
@@ -43,7 +43,7 @@ function Cart() {
               {money((c.variant?.pricePaise || 0) * c.quantity)}
             </strong>
               <br />
-              <button className="text-btn" onClick={() => s.change(c.skuId, 0)}>Remove</button>
+              <button className="text-btn" disabled={s.pending[c.skuId]} onClick={() => s.change(c.skuId, 0)}>Remove</button>
             </div>
         </div>)}
         <button className="text-btn" style={{
